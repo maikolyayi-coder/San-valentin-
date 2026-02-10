@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💖 San Valentín 💖</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  font-family:'Segoe UI', sans-serif;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:linear-gradient(135deg,#ffb6c1,#ffe4e1);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+/* CORAZONES */
+.heart{
+  position:fixed;
+  top:-10px;
+  color:#ff4d6d;
+  font-size:18px;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  to{
+    transform:translateY(110vh);
+    opacity:0;
+  }
+}
+
+/* TARJETAS */
+.card{
+  background:white;
+  padding:30px;
+  border-radius:25px;
+  text-align:center;
+  width:90%;
+  max-width:320px;
+  box-shadow:0 20px 40px rgba(0,0,0,.15);
+}
+
+/* REGALO */
+#gift{
+  font-size:80px;
+  animation:shake .3s infinite;
+}
+@keyframes shake{
+  0%{transform:rotate(0)}
+  25%{transform:rotate(-5deg)}
+  50%{transform:rotate(5deg)}
+  75%{transform:rotate(-5deg)}
+  100%{transform:rotate(0)}
+}
+
+button{
+  border:none;
+  border-radius:20px;
+  padding:14px 22px;
+  font-size:16px;
+  font-weight:600;
+}
+
+#yesBtn{
+  background:#ff4d6d;
+  color:white;
+}
+
+#noBtn{
+  background:#eee;
+}
+
+.buttons{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+}
+
+.hidden{display:none}
+
+/* CONFETTI */
+.confetti{
+  position:fixed;
+  width:8px;
+  height:8px;
+  background:red;
+  animation:confetti 2s linear forwards;
+}
+@keyframes confetti{
+  to{
+    transform:translateY(110vh) rotate(720deg);
+    opacity:0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGALO -->
+<div class="card" id="giftCard">
+  <div id="gift">🎁</div>
+  <p>¡Tocá rápido para abrir el regalo! 💕</p>
+</div>
+
+<!-- PREGUNTA -->
+<div class="card hidden" id="questionCard">
+  <h1>💖 ¿Querés ser mi San Valentín? 💖</h1>
+  <div class="buttons">
+    <button id="yesBtn">Sí 💘</button>
+    <button id="noBtn">No 🙈</button>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="card hidden" id="finalCard">
+  <h1>🎉 YAY 🎉</h1>
+  <p style="font-size:20px">Sabía que ibas a decir que sí 💕</p>
+  <p style="font-size:22px;color:#ff4d6d;font-weight:bold">Te amo ❤️</p>
+</div>
+
+<script>
+/* SONIDOS */
+const ctx = new (window.AudioContext||window.webkitAudioContext)();
+function beep(freq,dur){
+  const o=ctx.createOscillator();
+  const g=ctx.createGain();
+  o.frequency.value=freq;
+  o.connect(g); g.connect(ctx.destination);
+  o.start();
+  g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+dur);
+  o.stop(ctx.currentTime+dur);
+}
+
+/* CORAZONES */
+setInterval(()=>{
+  const h=document.createElement("div");
+  h.className="heart";
+  h.innerText="💖";
+  h.style.left=Math.random()*100+"vw";
+  h.style.animationDuration=3+Math.random()*3+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),6000);
+},300);
+
+/* REGALO */
+let taps=0;
+const gift=document.getElementById("gift");
+gift.addEventListener("click",()=>{
+  taps++;
+  gift.style.transform=`scale(${1+taps*0.03})`;
+  if(taps>20){
+    document.getElementById("giftCard").classList.add("hidden");
+    document.getElementById("questionCard").classList.remove("hidden");
+  }
+});
+
+/* BOTONES */
+const noTexts=[
+  "¿Segura? 🥺",
+  "¿Segurísima? 😭",
+  "¿En serio? 💔",
+  "Pensalo otra vez 😢",
+  "Daleee 💕"
+];
+
+let yesScale=1;
+let noScale=1;
+let textIndex=0;
+
+noBtn.onclick=()=>{
+  beep(200,0.2); // error
+  yesScale+=0.25;
+  yesBtn.style.transform=`scale(${yesScale})`;
+
+  noScale-=0.1;
+  noBtn.style.transform=`scale(${noScale}) translate(${Math.random()*100-50}px,${Math.random()*100-50}px)`;
+
+  document.querySelector("#questionCard h1").innerText=noTexts[textIndex%noTexts.length];
+  textIndex++;
+  if(noScale<0.4) noBtn.style.display="none";
+};
+
+yesBtn.onclick=()=>{
+  beep(600,0.4); // celebración
+  document.getElementById("questionCard").classList.add("hidden");
+  document.getElementById("finalCard").classList.remove("hidden");
+
+  for(let i=0;i<80;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=`hsl(${Math.random()*360},100%,60%)`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2000);
+  }
+};
+</script>
+
+</body>
+</html>
